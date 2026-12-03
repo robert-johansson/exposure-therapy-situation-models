@@ -1,0 +1,167 @@
+% Figure 3. Simulations of the formal sketch (main text, Section 5.6).
+%
+% Data: figures/data/*.dat, written by simulations/gdsm.py.
+% Compile with:  xelatex figure3.tex   (from the figures/ directory)
+% Axes are placed relative to one another (named axes and anchors); labels
+% are nodes anchored to data coordinates. Natural width is about 180 mm.
+% Series colors were checked for color-vision deficiency and contrast; every
+% series is also told apart by line style or fill pattern and by a label.
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{fontspec}
+\IfFontExistsTF{Helvetica Neue}
+  {\setmainfont{Helvetica Neue}}
+  {\setmainfont{TeX Gyre Heros}}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns}
+
+\definecolor{ink}{RGB}{33,37,41}
+\definecolor{note}{RGB}{84,90,98}
+\definecolor{axisgray}{RGB}{120,116,108}
+\definecolor{gridgray}{RGB}{226,226,222}
+\definecolor{sblue}{HTML}{2A6FB5}
+\definecolor{sorange}{HTML}{D9622B}
+\definecolor{steal}{HTML}{00957A}
+\definecolor{sgray}{HTML}{6B7280}
+\definecolor{seqa}{HTML}{8DB6E2}
+\definecolor{seqb}{HTML}{4688CF}
+\definecolor{seqc}{HTML}{1B4B86}
+
+\pgfplotsset{
+  every axis/.append style={
+    font=\fontsize{8}{10}\selectfont,
+    axis lines=left,
+    axis line style={draw=axisgray, line width=0.5pt, -},
+    tick style={draw=axisgray, line width=0.5pt},
+    tick align=outside,
+    ymajorgrids,
+    grid style={draw=gridgray, line width=0.4pt},
+    label style={font=\fontsize{8.5}{10.5}\selectfont, text=ink},
+    tick label style={text=ink},
+    xlabel style={align=center},
+    ylabel style={align=center},
+    clip=false,
+  },
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  text=ink,
+  lab/.style={font=\fontsize{8}{9.6}\selectfont, text=ink, align=left, inner sep=1.5pt},
+  nb/.style={font=\fontsize{7.5}{9}\selectfont, text=note, align=center, inner sep=1.5pt},
+  panel/.style={font=\fontsize{11}{13}\selectfont\bfseries, inner sep=0pt, anchor=south west},
+  lead/.style={draw=note, line width=0.4pt},
+]
+
+% =====================================================================
+% Panel A: revision of the feared situation by size of violation and setting
+% =====================================================================
+\begin{axis}[
+  name=axA,
+  width=80mm, height=62mm,
+  xmin=0, xmax=1, ymin=0, ymax=1,
+  xtick={0,0.2,0.4,0.6,0.8,1}, ytick={0,0.2,0.4,0.6,0.8,1},
+  xlabel={Expectancy of harm held in the feared situation\\(size of the violation when no harm occurs)},
+  ylabel={Revision of that expectancy\\after 16 harmless approach trials},
+]
+  \addplot[sblue, line width=1.2pt] table[x=w_old, y=rev_d0]{data/revision.dat};
+  \addplot[sorange, line width=1.2pt, dash pattern=on 4pt off 2pt] table[x=w_old, y=rev_d1]{data/revision.dat};
+  \addplot[steal, line width=1.2pt, dash pattern=on 1pt off 1.6pt] table[x=w_old, y=rev_d2]{data/revision.dat};
+  \node[lab, anchor=south east] (la0) at (axis cs:0.60,0.68) {exposure in the\\feared setting itself};
+  \draw[lead] (la0.south east) -- (axis cs:0.66,0.64);
+  \node[lab, anchor=north west] (la1) at (axis cs:0.50,0.33) {setting differs\\in one feature of six};
+  \draw[lead] (la1.north) -- (axis cs:0.69,0.60);
+  \node[lab, anchor=south west] (la2) at (axis cs:0.20,0.085) {setting differs in two features};
+\end{axis}
+\node[panel] (ta) at ($(axA.north west)+(-13mm,5mm)$)
+  {A\quad Rewriting: violation and setting};
+
+% =====================================================================
+% Panel B: credit given to a safety behavior
+% =====================================================================
+\begin{axis}[
+  name=axB,
+  at={($(axA.south east)+(23mm,0)$)}, anchor=south west,
+  width=80mm, height=62mm,
+  xmin=0, xmax=1, ymin=0, ymax=1,
+  xtick={0,0.2,0.4,0.6,0.8,1}, ytick={0,0.2,0.4,0.6,0.8,1},
+  xlabel={Preventive power attributed to the safety behavior\\(prior mean)},
+  ylabel={Expectancy of harm for approach\\without the behavior},
+]
+  \draw[sgray, line width=0.7pt, dash pattern=on 3pt off 2pt] (axis cs:0,0.8) -- (axis cs:1,0.8);
+  \addplot[seqa, line width=1.2pt] table[x=u_mean, y=w_n1]{data/credit.dat};
+  \addplot[seqb, line width=1.2pt] table[x=u_mean, y=w_n5]{data/credit.dat};
+  \addplot[seqc, line width=1.2pt] table[x=u_mean, y=w_n20]{data/credit.dat};
+  \node[lab, anchor=south west] at (axis cs:0.30,0.81) {before exposure};
+  \node[lab, anchor=north west] at (axis cs:0.035,0.655) {after 1 harmless trial with the behavior};
+  \node[lab, anchor=north west] at (axis cs:0.07,0.405) {after 5 trials};
+  \node[lab, anchor=north west] at (axis cs:0.12,0.165) {after 20 trials};
+\end{axis}
+\node[panel] (tb) at ($(axB.north west)+(-13mm,5mm)$)
+  {B\quad Credit given to a safety behavior};
+
+% =====================================================================
+% Panel C: two routes to relapse
+% =====================================================================
+\begin{axis}[
+  name=axC,
+  at={($(axA.south west)+(0,-41mm)$)}, anchor=north west,
+  width=112mm, height=60mm,
+  ybar=1.2pt, bar width=3.4mm,
+  ymin=0, ymax=1, ytick={0,0.2,0.4,0.6,0.8,1},
+  xmin=0.45, xmax=5.55,
+  xtick={1,2,3,4,5},
+  xticklabels={{treatment\\setting}, {feared\\setting}, {treatment\\setting, after\\practice}, {feared\\setting, after\\practice}, {feared\\setting}},
+  xticklabel style={align=center, font=\fontsize{7.8}{9.2}\selectfont},
+  xtick style={draw=none},
+  ylabel={Probability},
+  legend style={
+    at={(0.0,1.04)}, anchor=south west, draw=none, fill=none,
+    font=\fontsize{7.8}{9.4}\selectfont, legend columns=2,
+    /tikz/every even column/.append style={column sep=4mm},
+    legend cell align=left, inner sep=0pt,
+  },
+  legend image code/.code={\draw[#1] (0mm,-1.2mm) rectangle (3.2mm,1.4mm);},
+]
+  \addplot[draw=white, line width=0.3pt, fill=sblue] table[x=state, y=avoid_leisure]{data/routes.dat};
+  \addlegendentry{avoidance, with time}
+  \addplot[draw=sblue, line width=0.5pt, pattern=north east lines, pattern color=sblue] table[x=state, y=avoid_pressure]{data/routes.dat};
+  \addlegendentry{avoidance, under time pressure}
+  \addplot[draw=white, line width=0.3pt, fill=sorange] table[x=state, y=exp_leisure]{data/routes.dat};
+  \addlegendentry{expectancy of harm, rated with time}
+  \addplot[draw=sorange, line width=0.5pt, pattern=north west lines, pattern color=sorange] table[x=state, y=exp_pressure]{data/routes.dat};
+  \addlegendentry{expectancy of harm, reported under time pressure}
+  % group headings
+  \draw[lead] (axis cs:0.62,-0.40) -- (axis cs:4.38,-0.40);
+  \node[nb, anchor=north] at (axis cs:2.5,-0.415) {after a course that added a new situation (exposure in the clinic)};
+  \draw[lead] (axis cs:4.62,-0.40) -- (axis cs:5.38,-0.40);
+  \node[nb, anchor=north] at (axis cs:5.0,-0.415) {after a course\\that rewrote};
+\end{axis}
+\node[panel] (tc) at ($(axC.north west)+(-13mm,16mm)$)
+  {C\quad Two routes to relapse};
+
+% =====================================================================
+% Panel D: route 2 is sensitive to the value at stake
+% =====================================================================
+\begin{axis}[
+  name=axD,
+  at={($(axC.south east)+(21mm,0)$)}, anchor=south west,
+  width=50mm, height=60mm,
+  xmin=0, xmax=10, ymin=0, ymax=1,
+  xtick={0,2,4,6,8,10}, ytick={0,0.2,0.4,0.6,0.8,1},
+  xlabel={Value at stake if harm occurs},
+  ylabel={Probability of avoidance\\under time pressure},
+]
+  \addplot[sgray, line width=1.1pt, dash pattern=on 3pt off 2pt] table[x=V, y=kernel]{data/devaluation.dat};
+  \addplot[steal, line width=1.2pt, dash pattern=on 1pt off 1.6pt] table[x=V, y=rewriting]{data/devaluation.dat};
+  \addplot[sblue, line width=1.2pt] table[x=V, y=adding]{data/devaluation.dat};
+  \node[lab, anchor=north west] at (axis cs:5.3,0.93) {after adding};
+  \node[lab, anchor=south west] at (axis cs:4.3,0.535) {response-strength\\alternative};
+  \node[lab, anchor=south west] at (axis cs:4.3,0.04) {after rewriting};
+\end{axis}
+\node[panel] (td) at ($(axD.north west)+(-13mm,16mm)$)
+  {D\quad Sensitive to value};
+
+\end{tikzpicture}
+\end{document}
